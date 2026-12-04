@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f4efe6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#141210" media="(prefers-color-scheme: dark)">
+  <title>Trip Bingo</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3.5' fill='%23c24e32'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4efe6;
+      --glow: #ffe3c4;
+      --ink: #2b241c;
+      --muted: #64584c;
+      --accent: #c24e32;
+      --card: #fffdf9;
+      --line: #e3d8c8;
+      --board: #ebe2d4;
+      --mark: #0f6b40;
+      --mark-ink: #f4fff8;
+      --win-ring: #e2a83a;
+      --chip: #fffdf9;
+      --bingo: #8a4e12;
+      --shadow: 0 12px 32px rgba(70, 46, 22, 0.07);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        color-scheme: dark;
+        --bg: #141210;
+        --glow: #3a2a22;
+        --ink: #f6f1e8;
+        --muted: #cbbba8;
+        --accent: #f09978;
+      --card: #2e2923;
+      --line: #4a4036;
+      --board: #1a1714;
+        --mark: #0f6b40;
+        --mark-ink: #f4fff8;
+        --win-ring: #f0c56a;
+        --chip: #26221c;
+        --bingo: #f0c56a;
+        --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    [hidden] { display: none !important; }
+
+    html {
+      height: 100%;
+      background: var(--bg);
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100%;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse 120% 42% at 50% -10%, var(--glow), transparent 58%),
+        var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, Inter, "Segoe UI", sans-serif;
+      font-size: 16px;
+      line-height: 1.4;
+    }
+
+    .wrap {
+      width: min(100%, 28rem);
+      margin: 0 auto;
+      padding:
+        max(0.9rem, env(safe-area-inset-top))
+        max(0.75rem, env(safe-area-inset-right))
+        max(1.4rem, env(safe-area-inset-bottom))
+        max(0.75rem, env(safe-area-inset-left));
+    }
+
+    h1 {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      margin: 0;
+      font-size: 1.7rem;
+      font-weight: 700;
+      letter-spacing: -0.035em;
+      line-height: 1.05;
+    }
+
+    .logo {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px;
+      width: 1.15rem;
+      height: 1.15rem;
+      flex: none;
+    }
+
+    .logo span {
+      border-radius: 2px;
+      background: var(--accent);
+    }
+
+    .logo span:nth-child(1),
+    .logo span:nth-child(4) {
+      background: var(--mark);
+    }
+
+    .sub {
+      margin: 0.45rem 0 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.35;
+    }
+
+    .prompt {
+      margin: 1.15rem 0 0;
+      padding: 0.95rem 1rem;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      line-height: 1.45;
+    }
+
+    code {
+      font-family: ui-monospace, "Cascadia Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+      font-size: 0.9em;
+      white-space: nowrap;
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin: 1.05rem 0 0.7rem;
+    }
+
+    .seed {
+      margin: 0;
+      min-width: 0;
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+
+    .k {
+      margin-right: 0.3rem;
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .count {
+      margin: 0;
+      flex: none;
+      padding: 0.22rem 0.62rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--chip);
+      font-size: 0.95rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .bingo {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin: 0 0 0.6rem;
+      color: var(--bingo);
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .dot {
+      width: 0.45rem;
+      height: 0.45rem;
+      border-radius: 50%;
+      background: var(--win-ring);
+      flex: none;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      padding: 6px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--board);
+      box-shadow: var(--shadow);
+    }
+
+    .cell {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 4.6rem;
+      margin: 0;
+      padding: 0.4rem 0.22rem;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--card);
+      color: var(--ink);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+      text-align: center;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    @media (max-width: 359px) {
+      .cell {
+        font-size: 10px;
+        padding: 0.34rem 0.14rem;
+      }
+    }
+
+    .label {
+      display: block;
+      max-width: 100%;
+      hyphens: none;
+      text-wrap: balance;
+    }
+
+    .cell[aria-pressed="true"] {
+      border-color: transparent;
+      background: var(--mark);
+      color: var(--mark-ink);
+    }
+
+    .cell.win {
+      box-shadow: inset 0 0 0 2px var(--win-ring);
+    }
+
+    .cell:active { transform: scale(0.97); }
+
+    .cell:focus-visible,
+    .reset:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .reset {
+      display: block;
+      margin: 0.95rem auto 0;
+      padding: 0.42rem 0.9rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .reset:active { transform: scale(0.98); }
+
+    .sr {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .cell:active,
+      .reset:active { transform: none; }
+    }
+
+    ::selection {
+      background: #f0c9a0;
+      color: #2b241c;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>
+        <span class="logo" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+        Trip Bingo
+      </h1>
+      <p class="sub">Every square we get through together is proof we've got this.</p>
+    </header>
+
+    <p id="prompt" class="prompt" hidden>
+      Add a seed to deal a card. For example, <code>?seed=mango</code>.
+      The same seed always gives the same squares.
+    </p>
+
+    <section id="board" hidden>
+      <div class="status">
+        <p class="seed"><span class="k">Seed</span><span id="seed-label"></span></p>
+        <p class="count" aria-live="polite"><span id="count-num">0/16</span><span class="sr"> marked</span></p>
+      </div>
+      <p id="bingo" class="bingo" hidden>
+        <span class="dot" aria-hidden="true"></span>
+        <span id="bingo-text">Bingo</span>
+      </p>
+      <div id="grid" class="grid" role="group" aria-label="Bingo card"></div>
+      <button id="reset" class="reset" type="button">Reset card</button>
+    </section>
+
+    <noscript>
+      <p class="prompt">Turn on JavaScript to deal a card. The page does not load anything else.</p>
+    </noscript>
+  </div>
+
+  <script>
+    'use strict';
+
+    var POOL = [
+      'One of us gets the runs and the other fetches medicine',
+      'One of us gets sunburnt',
+      'Eaten alive by mosquitoes',
+      'Someone gets hangry',
+      'One of us is wiped out and cancels a plan',
+      'Last-minute change of plans',
+      'One of us waits ages for the other to get ready',
+      'A work call clashes with plans',
+      'Holiday mode and work mode collide',
+      'We want different things on the same afternoon',
+      'One of us needs time apart and says so',
+      'Flight delayed or changed',
+      'Rush or panic at the airport',
+      'Something gets lost or forgotten',
+      'We get ripped off',
+      'Taxi or Grab goes wrong or doesn\'t show',
+      'We get lost or take a wrong turn',
+      'Bad weather wrecks a plan',
+      'Wifi dies at the worst moment',
+      'We disagree about money or splitting costs',
+      'We can\'t decide where to eat',
+      'One of us snaps, then apologises',
+      'Phone dies at the worst moment',
+      'Long queue or overbooked place',
+      'Packing chaos before a flight',
+      'Someone gets humbled by the chilli',
+      'The hike gets cancelled or is way harder than expected',
+      'The relationship check-in gets weird on holiday',
+      'The Bangkok layover night goes wrong',
+      'A cockroach in the bathroom'
+    ];
+
+    var LINES = [
+      [0, 1, 2, 3],
+      [4, 5, 6, 7],
+      [8, 9, 10, 11],
+      [12, 13, 14, 15],
+      [0, 4, 8, 12],
+      [1, 5, 9, 13],
+      [2, 6, 10, 14],
+      [3, 7, 11, 15],
+      [0, 5, 10, 15],
+      [3, 6, 9, 12]
+    ];
+
+    // cyrb128 hashes the seed; mulberry32 is the shuffle stream. Same seed, same card.
+    function cyrb128(str) {
+      var h1 = 1779033703, h2 = 3144134277, h3 = 1013904242, h4 = 2773480762;
+      for (var i = 0; i < str.length; i++) {
+        var k = str.charCodeAt(i);
+        h1 = h2 ^ Math.imul(h1 ^ k, 597399067);
+        h2 = h3 ^ Math.imul(h2 ^ k, 2869860233);
+        h3 = h4 ^ Math.imul(h3 ^ k, 951274213);
+        h4 = h1 ^ Math.imul(h4 ^ k, 2716044179);
+      }
+      h1 = Math.imul(h3 ^ (h1 >>> 18), 597399067);
+      h2 = Math.imul(h4 ^ (h2 >>> 22), 2869860233);
+      h3 = Math.imul(h1 ^ (h3 >>> 17), 951274213);
+      h4 = Math.imul(h2 ^ (h4 >>> 19), 2716044179);
+      h1 ^= (h2 ^ h3 ^ h4);
+      h2 ^= h1;
+      h3 ^= h1;
+      h4 ^= h1;
+      return [h1 >>> 0, h2 >>> 0, h3 >>> 0, h4 >>> 0];
+    }
+
+    function mulberry32(a) {
+      return function () {
+        a |= 0;
+        a = a + 0x6D2B79F5 | 0;
+        var t = Math.imul(a ^ (a >>> 15), a | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function deal(seed) {
+      var rand = mulberry32(cyrb128(seed)[0]);
+      var bag = POOL.slice();
+      for (var i = bag.length - 1; i > 0; i--) {
+        var j = Math.floor(rand() * (i + 1));
+        var swap = bag[i];
+        bag[i] = bag[j];
+        bag[j] = swap;
+      }
+      return bag.slice(0, 16);
+    }
+
+    function storageKey(seed) {
+      return 'trip-bingo:' + encodeURIComponent(seed);
+    }
+
+    function loadMarks(seed, items) {
+      var allowed = {};
+      items.forEach(function (item) { allowed[item] = true; });
+      try {
+        var raw = localStorage.getItem(storageKey(seed));
+        if (!raw) return {};
+        var data = JSON.parse(raw);
+        var list = Array.isArray(data) ? data : (data && data.marked);
+        var marks = {};
+        if (!Array.isArray(list)) return marks;
+        list.forEach(function (item) {
+          if (typeof item === 'string' && allowed[item]) marks[item] = true;
+        });
+        return marks;
+      } catch (err) {
+        return {};
+      }
+    }
+
+    function saveMarks(seed, items, marks) {
+      var list = [];
+      items.forEach(function (item) {
+        if (marks[item]) list.push(item);
+      });
+      try {
+        localStorage.setItem(storageKey(seed), JSON.stringify(list));
+      } catch (err) {
+        /* The card still works if storage is blocked. */
+      }
+    }
+
+    var promptEl = document.getElementById('prompt');
+    var boardEl = document.getElementById('board');
+    var seedLabel = document.getElementById('seed-label');
+    var countNum = document.getElementById('count-num');
+    var bingoEl = document.getElementById('bingo');
+    var bingoText = document.getElementById('bingo-text');
+    var gridEl = document.getElementById('grid');
+    var resetBtn = document.getElementById('reset');
+
+    var seedParam = new URLSearchParams(location.search).get('seed');
+    var seed = seedParam === null ? '' : seedParam.trim();
+
+    if (!seed) {
+      promptEl.hidden = false;
+    } else {
+      var items = deal(seed);
+      var marks = loadMarks(seed, items);
+      var cells = [];
+
+      seedLabel.textContent = seed;
+      boardEl.hidden = false;
+
+      items.forEach(function (text) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cell';
+        var label = document.createElement('span');
+        label.className = 'label';
+        label.textContent = text;
+        btn.appendChild(label);
+        btn.addEventListener('click', function () {
+          if (marks[text]) delete marks[text];
+          else marks[text] = true;
+          saveMarks(seed, items, marks);
+          paint();
+        });
+        gridEl.appendChild(btn);
+        cells.push(btn);
+      });
+
+      function markedCount() {
+        var n = 0;
+        items.forEach(function (item) { if (marks[item]) n++; });
+        return n;
+      }
+
+      function paint() {
+        var winning = {};
+        var lines = 0;
+        LINES.forEach(function (line) {
+          var full = line.every(function (index) { return marks[items[index]]; });
+          if (!full) return;
+          lines++;
+          line.forEach(function (index) { winning[index] = true; });
+        });
+        cells.forEach(function (btn, index) {
+          var on = !!marks[items[index]];
+          btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+          btn.classList.toggle('win', !!winning[index]);
+        });
+        countNum.textContent = markedCount() + '/16';
+        if (lines) {
+          bingoText.textContent = lines === 1 ? 'Bingo' : 'Bingo · ' + lines + ' lines';
+          bingoEl.hidden = false;
+        } else {
+          bingoEl.hidden = true;
+        }
+      }
+
+      resetBtn.addEventListener('click', function () {
+        if (!confirm('Clear every mark on this card?')) return;
+        marks = {};
+        saveMarks(seed, items, marks);
+        paint();
+      });
+
+      function wordsBroken(label) {
+        var node = label.firstChild;
+        if (!node) return false;
+        var parts = node.textContent.split(' ');
+        var offset = 0;
+        for (var i = 0; i < parts.length; i++) {
+          var range = document.createRange();
+          range.setStart(node, offset);
+          range.setEnd(node, offset + parts[i].length);
+          if (range.getClientRects().length > 1) return true;
+          offset += parts[i].length + 1;
+        }
+        return false;
+      }
+
+      function layout() {
+        var i;
+        for (i = 0; i < cells.length; i++) cells[i].style.fontSize = '';
+        for (i = 0; i < cells.length; i++) {
+          var btn = cells[i];
+          var label = btn.querySelector('.label');
+          var size = parseFloat(window.getComputedStyle(btn).fontSize);
+          var guard = 0;
+          while (size > 10 && wordsBroken(label) && guard < 12) {
+            size -= 0.5;
+            btn.style.fontSize = size + 'px';
+            guard++;
+          }
+        }
+        for (i = 0; i < cells.length; i++) cells[i].style.minHeight = '0px';
+        var max = 0;
+        for (i = 0; i < cells.length; i++) {
+          var h = cells[i].getBoundingClientRect().height;
+          if (h > max) max = h;
+        }
+        var px = Math.ceil(max) + 'px';
+        for (i = 0; i < cells.length; i++) cells[i].style.minHeight = px;
+      }
+
+      var layoutQueued = false;
+      window.addEventListener('resize', function () {
+        if (layoutQueued) return;
+        layoutQueued = true;
+        requestAnimationFrame(function () {
+          layoutQueued = false;
+          layout();
+        });
+      });
+
+      paint();
+      layout();
+    }
+  </script>
+</body>
+</html>
