@@ -19,11 +19,13 @@
       --card: #fffdf9;
       --line: #e3d8c8;
       --board: #ebe2d4;
-      --mark: #0f6b40;
-      --mark-ink: #f4fff8;
-      --win-ring: #e2a83a;
+      --mark: #e4b9a6;
+      --mark-ink: #2b241c;
+      --win: #8f3b2a;
+      --win-ink: #fff7f3;
+      --logo: #8f3b2a;
       --chip: #fffdf9;
-      --bingo: #8a4e12;
+      --bingo: #8f3b2a;
       --shadow: 0 12px 32px rgba(70, 46, 22, 0.07);
     }
 
@@ -35,14 +37,16 @@
         --ink: #f6f1e8;
         --muted: #cbbba8;
         --accent: #f09978;
-      --card: #2e2923;
-      --line: #4a4036;
-      --board: #1a1714;
-        --mark: #0f6b40;
-        --mark-ink: #f4fff8;
-        --win-ring: #f0c56a;
+        --card: #2e2923;
+        --line: #4a4036;
+        --board: #1a1714;
+        --mark: #c4846e;
+        --mark-ink: #1a120f;
+        --win: #f0b8a4;
+        --win-ink: #1a120f;
+        --logo: #f0b8a4;
         --chip: #26221c;
-        --bingo: #f0c56a;
+        --bingo: #f0b8a4;
         --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
       }
     }
@@ -107,7 +111,7 @@
 
     .logo span:nth-child(1),
     .logo span:nth-child(4) {
-      background: var(--mark);
+      background: var(--logo);
     }
 
     .sub {
@@ -136,25 +140,8 @@
     .status {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
+      justify-content: flex-end;
       margin: 1.05rem 0 0.7rem;
-    }
-
-    .seed {
-      margin: 0;
-      min-width: 0;
-      font-weight: 600;
-      overflow-wrap: anywhere;
-    }
-
-    .k {
-      margin-right: 0.3rem;
-      color: var(--muted);
-      font-size: 0.72rem;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
     }
 
     .count {
@@ -184,7 +171,7 @@
       width: 0.45rem;
       height: 0.45rem;
       border-radius: 50%;
-      background: var(--win-ring);
+      background: var(--win);
       flex: none;
     }
 
@@ -244,7 +231,9 @@
     }
 
     .cell.win {
-      box-shadow: inset 0 0 0 2px var(--win-ring);
+      background: var(--win);
+      color: var(--win-ink);
+      border-color: transparent;
     }
 
     .cell:active { transform: scale(0.97); }
@@ -307,13 +296,12 @@
     </header>
 
     <p id="prompt" class="prompt" hidden>
-      Add a seed to deal a card. For example, <code>?seed=mango</code>.
+      Add a seed to deal a card. For example, <code>?seed=curry</code>.
       The same seed always gives the same squares.
     </p>
 
     <section id="board" hidden>
       <div class="status">
-        <p class="seed"><span class="k">Seed</span><span id="seed-label"></span></p>
         <p class="count" aria-live="polite"><span id="count-num">0/16</span><span class="sr"> marked</span></p>
       </div>
       <p id="bingo" class="bingo" hidden>
@@ -458,7 +446,6 @@
 
     var promptEl = document.getElementById('prompt');
     var boardEl = document.getElementById('board');
-    var seedLabel = document.getElementById('seed-label');
     var countNum = document.getElementById('count-num');
     var bingoEl = document.getElementById('bingo');
     var bingoText = document.getElementById('bingo-text');
@@ -475,7 +462,6 @@
       var marks = loadMarks(seed, items);
       var cells = [];
 
-      seedLabel.textContent = seed;
       boardEl.hidden = false;
 
       items.forEach(function (text) {
